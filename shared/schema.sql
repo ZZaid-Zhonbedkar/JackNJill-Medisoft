@@ -120,5 +120,4 @@ CREATE TRIGGER IF NOT EXISTS prevent_expired_bill_item
 BEFORE INSERT ON bill_items
 WHEN (SELECT expiry_date FROM batches WHERE id=NEW.batch_id) < date('now')
   OR (SELECT status FROM batches WHERE id=NEW.batch_id) = 'QUARANTINED'
-  OR NEW.quantity > (SELECT total_units FROM batches WHERE id=NEW.batch_id)
 BEGIN SELECT RAISE(ABORT, 'batch cannot be sold'); END;

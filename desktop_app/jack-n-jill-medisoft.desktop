@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Jack n Jill Medisoft
+Comment=Offline pharmacy and medical-store management
+Exec=__PROJECT_ROOT__/venv/bin/python __PROJECT_ROOT__/desktop_app/main.py
+Icon=applications-office
+Terminal=false
+Categories=Office;Finance;MedicalSoftware;

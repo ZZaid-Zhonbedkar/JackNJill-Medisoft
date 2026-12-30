@@ -6,6 +6,16 @@ Jack n Jill Medisoft is a pharmacy operations system for Indian retail pharmacie
 
 This repository contains the working application core and an initial browser client. It is suitable for internal staging and controlled pilot deployment. A client production rollout still requires the operational checklist below: configure a unique admin password, enable HTTPS at the reverse proxy, take tested backups, configure the store identity and printer, perform pharmacist acceptance testing, and complete the applicable legal/privacy review.
 
+## Run the Linux desktop application
+
+The primary client is a native PySide6 application. It does not require a browser, Node.js, or an internet connection for daily pharmacy operations.
+
+```sh
+venv/bin/python desktop_app/main.py
+```
+
+The desktop client uses the same local SQLite schema, supports keyboard-wedge USB barcode/QR scanners, and keeps billing/inventory data on the workstation. Scanner input is accepted through the focused scan field; most handheld devices work without a special driver because they emulate a keyboard.
+
 ## Run locally
 
 Requirements: Node.js 18+, Python 3.11+ for the optional AI service, and the `sqlite3` command-line tool.

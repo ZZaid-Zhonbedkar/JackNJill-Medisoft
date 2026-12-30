@@ -1,4 +1,5 @@
 node-app/data/
+desktop_app/*.sqlite*
 __pycache__/
 *.py[cod]
 .env
