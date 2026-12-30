@@ -1,0 +1,3 @@
+Release 0.2.0 establishes the shippable backend foundation: persistent records, authentication, transactional stock deduction, FEFO, expiry quarantine, controlled-medicine fields, audit history, and compliance export.
+
+Before customer go-live, complete the release gates in SECURITY.md and validate the pharmacy's exact operating procedure with a designated pharmacist. This release should be treated as a controlled pilot until printer, backup/restore, migration, and independent security testing are complete.

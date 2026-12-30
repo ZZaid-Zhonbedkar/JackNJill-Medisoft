@@ -68,3 +68,57 @@ CREATE INDEX IF NOT EXISTS idx_medicines_name ON medicines(drug_name);
 CREATE INDEX IF NOT EXISTS idx_medicines_salt ON medicines(salt_composition);
 CREATE INDEX IF NOT EXISTS idx_medicines_barcode ON medicines(barcode);
 CREATE INDEX IF NOT EXISTS idx_batches_expiry ON batches(expiry_date);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('OWNER','PHARMACIST','CASHIER','INVENTORY')),
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id INTEGER PRIMARY KEY,
+  token_hash TEXT NOT NULL UNIQUE,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS stock_movements (
+  id INTEGER PRIMARY KEY,
+  batch_id INTEGER NOT NULL REFERENCES batches(id),
+  quantity_delta INTEGER NOT NULL,
+  movement_type TEXT NOT NULL CHECK (movement_type IN ('PURCHASE','SALE','ADJUSTMENT','RETURN','QUARANTINE')),
+  reference TEXT,
+  actor_user_id INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS suppliers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  gstin TEXT,
+  drug_license_no TEXT,
+  phone TEXT,
+  address TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(token_hash);
+CREATE INDEX IF NOT EXISTS idx_movements_batch ON stock_movements(batch_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_bills_created ON bills(created_at);
+
+CREATE TRIGGER IF NOT EXISTS prevent_negative_stock
+BEFORE UPDATE OF total_units ON batches
+WHEN NEW.total_units < 0
+BEGIN SELECT RAISE(ABORT, 'insufficient stock'); END;
+
+CREATE TRIGGER IF NOT EXISTS prevent_expired_bill_item
+BEFORE INSERT ON bill_items
+WHEN (SELECT expiry_date FROM batches WHERE id=NEW.batch_id) < date('now')
+  OR (SELECT status FROM batches WHERE id=NEW.batch_id) = 'QUARANTINED'
+  OR NEW.quantity > (SELECT total_units FROM batches WHERE id=NEW.batch_id)
+BEGIN SELECT RAISE(ABORT, 'batch cannot be sold'); END;

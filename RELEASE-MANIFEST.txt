@@ -1,0 +1,19 @@
+Application entrypoint: node-app/server.js
+Static client: node-app/public/
+Database schema: shared/schema.sql
+Optional AI service: python-ai/main.py
+
+Required at deployment:
+- Node.js 18 or newer
+- sqlite3 CLI
+- HTTPS reverse proxy for any network exposure
+- MEDISOFT_ADMIN_PASSWORD set before first boot
+- Tested encrypted backup and restore procedure
+- Pharmacy owner and pharmacist acceptance sign-off
+
+Not included in this release:
+- ESC/POS printer driver integration
+- Multi-terminal replication
+- Government portal submission
+- Clinical decision support or autonomous substitution
+- Production cloud AI credentials
